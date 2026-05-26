@@ -4,23 +4,33 @@ from datetime import datetime
 
 app = Flask(__name__)
 
-BASE_DIR = os.path.expanduser("~")
-
+# Restrict access to this base directory only
+BASE_DIR = os.path.abspath(".")
 
 @app.route('/')
 @app.route('/explore/')
 @app.route('/explore/<path:subpath>')
 def explore(subpath=''):
 
-    current_path = os.path.join(BASE_DIR, subpath)
+    requested_path = os.path.abspath(
+        os.path.join(BASE_DIR, subpath)
+    )
+
+    # Prevent access outside base directory
+    if not requested_path.startswith(BASE_DIR):
+        return "Access Denied!", 403
+
+    # Check if path exists
+    if not os.path.exists(requested_path):
+        return "Path Not Found!", 404
 
     items = []
 
     try:
 
-        for item in os.listdir(current_path):
+        for item in os.listdir(requested_path):
 
-            item_path = os.path.join(current_path, item)
+            item_path = os.path.join(requested_path, item)
 
             items.append({
                 "name": item,
@@ -51,7 +61,6 @@ def explore(subpath=''):
     return render_template(
         "index.html",
         items=items,
-        current_path=subpath,
         breadcrumbs=breadcrumbs
     )
 
