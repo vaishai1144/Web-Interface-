@@ -2,12 +2,10 @@
 <html>
 
 <head>
-
     <title>File Explorer</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
-
 </head>
 
 <body>
@@ -16,7 +14,20 @@
 
     <h1>📁 File Explorer</h1>
 
-    <h3>Current Path: /{{ current_path }}</h3>
+    <div class="breadcrumb">
+
+        <a href="{{ url_for('explore') }}">Home</a>
+
+        {% for crumb in breadcrumbs %}
+
+            /
+            <a href="{{ url_for('explore', subpath=crumb.path) }}">
+                {{ crumb.name }}
+            </a>
+
+        {% endfor %}
+
+    </div>
 
     <table>
 

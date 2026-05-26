@@ -35,10 +35,24 @@ def explore(subpath=''):
     except Exception as e:
         return f"Error: {e}"
 
+    breadcrumbs = []
+
+    if subpath:
+
+        parts = subpath.split(os.sep)
+
+        for i in range(len(parts)):
+
+            breadcrumbs.append({
+                "name": parts[i],
+                "path": os.sep.join(parts[:i + 1])
+            })
+
     return render_template(
         "index.html",
         items=items,
-        current_path=subpath
+        current_path=subpath,
+        breadcrumbs=breadcrumbs
     )
 
 
