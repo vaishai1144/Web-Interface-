@@ -1,28 +1,46 @@
 from flask import Flask, render_template
 import os
+from datetime import datetime
 
-app = Flask(_name_)
+app = Flask(__name__)
+
+BASE_DIR = os.path.expanduser("~")
+
 
 @app.route('/')
-def home():
-    path = os.getcwd()
+@app.route('/explore/')
+@app.route('/explore/<path:subpath>')
+def explore(subpath=''):
+
+    current_path = os.path.join(BASE_DIR, subpath)
 
     items = []
 
-    for item in os.listdir(path):
-        full_path = os.path.join(path, item)
+    try:
 
-        if os.path.isdir(full_path):
-            item_type = "Folder"
-        else:
-            item_type = "File"
+        for item in os.listdir(current_path):
 
-        items.append({
-            "name": item,
-            "type": item_type
-        })
+            item_path = os.path.join(current_path, item)
 
-    return render_template('index.html', items=items)
+            items.append({
+                "name": item,
+                "is_dir": os.path.isdir(item_path),
+                "path": os.path.relpath(item_path, BASE_DIR),
+                "size": os.path.getsize(item_path),
+                "modified": datetime.fromtimestamp(
+                    os.path.getmtime(item_path)
+                ).strftime('%d-%m-%Y %H:%M')
+            })
 
-if _name_ == '_main_':
+    except Exception as e:
+        return f"Error: {e}"
+
+    return render_template(
+        "index.html",
+        items=items,
+        current_path=subpath
+    )
+
+
+if __name__ == '__main__':
     app.run(debug=True)

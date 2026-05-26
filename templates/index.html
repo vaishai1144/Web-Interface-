@@ -1,32 +1,74 @@
 <!DOCTYPE html>
 <html>
+
 <head>
+
     <title>File Explorer</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
 </head>
+
 <body>
 
-    <h1>📁  Web Interface</h1>
+<div class="container">
 
-    <div class="container">k
+    <h1>📁 File Explorer</h1>
+
+    <h3>Current Path: /{{ current_path }}</h3>
+
+    <table>
+
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Size</th>
+            <th>Last Modified</th>
+        </tr>
 
         {% for item in items %}
 
-        <div class="card">
+        <tr>
 
-            {% if item.type == "Folder" %}
-                <h2>📂 {{ item.name }}</h2>
-            {% else %}
-                <h2>📄 {{ item.name }}</h2>
-            {% endif %}
+            <td>
 
-            <p>{{ item.type }}</p>
+                {% if item.is_dir %}
 
-        </div>
+                    📁
+                    <a href="{{ url_for('explore', subpath=item.path) }}">
+                        {{ item.name }}
+                    </a>
+
+                {% else %}
+
+                    📄 {{ item.name }}
+
+                {% endif %}
+
+            </td>
+
+            <td>
+
+                {% if item.is_dir %}
+                    Folder
+                {% else %}
+                    File
+                {% endif %}
+
+            </td>
+
+            <td>{{ item.size }} bytes</td>
+
+            <td>{{ item.modified }}</td>
+
+        </tr>
 
         {% endfor %}
 
-    </div>
+    </table>
+
+</div>
 
 </body>
 </html>
